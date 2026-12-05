@@ -1,10 +1,10 @@
-"""Generate robots/mjcf/rob311_ballbot.xml with 3 dual-row (6-half) passive omniwheels."""
+"""Generate robots/mjcf/ballbot.xml with 3 dual-row (6-half) passive omniwheels."""
 import argparse
 import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_XML = ROOT / "robots" / "mjcf" / "rob311_ballbot.xml"
+OUT_XML = ROOT / "robots" / "mjcf" / "ballbot.xml"
 
 # --- PHYSICAL & CAD PARAMETERS (ROB 311 dual-row omniwheel ballbot) ---
 R_BALL = 0.120           # Basketball radius [m]
@@ -158,7 +158,7 @@ def main() -> None:
         else ""
     )
 
-    xml = f"""<mujoco model="rob311_ballbot">
+    xml = f"""<mujoco model="ballbot">
   <compiler angle="degree" meshdir="../meshes"/>
   <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"
           cone="elliptic" impratio="10" noslip_iterations="1"/>

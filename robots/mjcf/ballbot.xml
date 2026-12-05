@@ -1,4 +1,4 @@
-<mujoco model="rob311_ballbot">
+<mujoco model="ballbot">
   <compiler angle="degree" meshdir="../meshes"/>
   <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"
           cone="elliptic" impratio="10" noslip_iterations="1"/>

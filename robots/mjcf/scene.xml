@@ -1,5 +1,5 @@
-<mujoco model="rob311_ballbot_scene">
-  <include file="rob311_ballbot.xml"/>
+<mujoco model="ballbot_scene">
+  <include file="ballbot.xml"/>
 
   <statistic center="0 0 0.22" extent="0.55"/>
 

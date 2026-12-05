@@ -2,5 +2,7 @@ mujoco>=3.2.0
 numpy>=1.26.0
 gmsh>=4.13.0
 trimesh>=4.4.0
-fast-simplification>=0.1.7scipy>=1.14.0
+fast-simplification>=0.1.7
+scipy>=1.14.0
 networkx>=3.3
+cascadio>=0.1.0

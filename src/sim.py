@@ -61,7 +61,7 @@ def build_controller(args):
     ctrl = LQRController(
         K,
         r_ball=R_BALL,
-        torque_limit=0.5,
+        torque_limit=0.50,
         max_speed=args.max_speed,
         max_accel=args.max_accel,
     )

@@ -12,14 +12,14 @@ def compute_lqr_gain(
     m_wheel: float = 0.08,
     n_rollers: int = 16,
     m_roller: float = 0.002,
-    r_roller: float = 0.0075,
+    r_roller: float = 0.0085,
     mK: float = 0.60,
     I_chassis_com: tuple[float, float, float] = (0.04, 0.04, 0.015),
-    ThetaWi_hub: float = 5e-5,
+    ThetaWi_hub: float = 1.2e-4,
     motor_armature: float = 5e-4,
     alpha: float = np.deg2rad(45.0),
-    Q_diag: tuple[float, ...] = (80, 80, 25, 4, 4, 18, 18, 6, 4, 4),
-    R_diag: tuple[float, float, float] = (2000.0, 2000.0, 2000.0),
+    Q_diag: tuple[float, ...] = (100, 100, 40, 20, 20, 50, 50, 20, 10, 10),
+    R_diag: tuple[float, float, float] = (100.0, 100.0, 100.0),
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Linearize the 3D ballbot around q = 0, dq = 0, u = 0 and solve CARE for K.
