@@ -1,0 +1,29 @@
+<mujoco model="rob311_ballbot_scene">
+  <include file="rob311_ballbot.xml"/>
+
+  <statistic center="0 0 0.22" extent="0.55"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <headlight ambient="0.40 0.40 0.40" diffuse="0.75 0.75 0.75" specular="0.15 0.15 0.15"/>
+    <rgba contactpoint="1.0 0.2 0.2 0.9" contactforce="0.2 0.9 0.2 0.9"/>
+  </visual>
+
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" width="512" height="512"
+             rgb1="0.86 0.86 0.86" rgb2="0.74 0.74 0.74"/>
+    <material name="grid_mat" texture="grid" texrepeat="12 12" reflectance="0.06"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 3.0" dir="0 0 -1" castshadow="true"/>
+    <geom name="floor" type="plane" size="6 6 0.05" material="grid_mat"
+          contype="1" conaffinity="1"/>
+  </worldbody>
+
+  <contact>
+    <!-- Explicit 6D ball-floor contact pair: realistic rubber grip & ~1 cm yaw patch -->
+    <pair name="ball_floor" geom1="ball_geom" geom2="floor"
+          condim="6" friction="1.0 1.0 0.012 0.001 0.001"/>
+  </contact>
+</mujoco>

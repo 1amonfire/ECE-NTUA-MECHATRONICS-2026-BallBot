@@ -24,7 +24,7 @@ class BallbotStateExtractor:
         theta_z = np.arctan2(R_IA[1, 0], R_IA[0, 0])
 
         # 2. Body Euler rates from body-frame gyro: A_OmegaA = J * ThetaDot
-        A_OmegaA = data.sensor("chassis_gyro").data.copy()
+        A_OmegaA = data.qvel[self.chassis_qvel + 3 : self.chassis_qvel + 6].copy()
         sx, cx = np.sin(theta_x), np.cos(theta_x)
         sy, cy = np.sin(theta_y), np.cos(theta_y)
         J = np.array([

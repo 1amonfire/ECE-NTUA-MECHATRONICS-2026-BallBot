@@ -10,7 +10,7 @@ from controllers import ZeroTorqueController, LQRController, PIDController
 from lqr_design import compute_lqr_gain
 
 ROOT = Path(__file__).resolve().parent.parent
-XML_PATH = ROOT / "models" / "ballbot.xml"
+XML_PATH = ROOT / "robots" / "mjcf" / "scene.xml"
 R_BALL = 0.12
 
 

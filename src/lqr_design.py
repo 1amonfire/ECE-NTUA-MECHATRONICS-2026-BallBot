@@ -1,4 +1,4 @@
-"""Compute the 3x10 LQR gain matrix K matching ballbot_3d_model_ new.m."""
+"""Compute the 3x10 LQR gain matrix K matched exactly to models/ballbot.xml."""
 import numpy as np
 from scipy.linalg import solve_continuous_are
 
@@ -6,14 +6,18 @@ from scipy.linalg import solve_continuous_are
 def compute_lqr_gain(
     g: float = 9.81,
     rK: float = 0.12,
-    rW: float = 0.03,
+    rW: float = 0.048,
     l: float = 0.18,
     m_chassis: float = 2.50,
     m_wheel: float = 0.08,
+    n_rollers: int = 16,
+    m_roller: float = 0.002,
+    r_roller: float = 0.0075,
     mK: float = 0.60,
     I_chassis_com: tuple[float, float, float] = (0.04, 0.04, 0.015),
-    ThetaWi: float = 5e-5,
-    alpha: float = np.pi / 4,
+    ThetaWi_hub: float = 5e-5,
+    motor_armature: float = 5e-4,
+    alpha: float = np.deg2rad(45.0),
     Q_diag: tuple[float, ...] = (80, 80, 25, 4, 4, 18, 18, 6, 4, 4),
     R_diag: tuple[float, float, float] = (2000.0, 2000.0, 2000.0),
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -25,13 +29,24 @@ def compute_lqr_gain(
     Control vector:
         u = [T1, T2, T3]  (motor torques in N*m)
     """
-    mAW = m_chassis + 3.0 * m_wheel
+    m_wheel_tot = m_wheel + n_rollers * m_roller
+    mAW = m_chassis + 3.0 * m_wheel_tot
     ThetaKi = (2.0 / 3.0) * mK * (rK ** 2)
 
-    # Transfer chassis CoM inertia to the ball center (Steiner's theorem, as in MATLAB)
-    A_ThetaAWx = I_chassis_com[0] + mAW * (l ** 2)
-    A_ThetaAWy = I_chassis_com[1] + mAW * (l ** 2)
-    A_ThetaAWz = I_chassis_com[2]
+    # Wheel hub ring geometry relative to ball center
+    r_hub = rK + rW
+    rho = r_hub * np.sin(alpha)
+    z_w = r_hub * np.cos(alpha)
+
+    # Effective CoM height and parallel-axis inertia about ball center (exact 3-fold symmetry)
+    l_eff = (m_chassis * l + 3.0 * m_wheel_tot * z_w) / mAW
+    A_ThetaAWx = I_chassis_com[0] + m_chassis * (l ** 2) + 3.0 * m_wheel_tot * (0.5 * rho**2 + z_w**2)
+    A_ThetaAWy = I_chassis_com[1] + m_chassis * (l ** 2) + 3.0 * m_wheel_tot * (0.5 * rho**2 + z_w**2)
+    A_ThetaAWz = I_chassis_com[2] + 3.0 * m_wheel_tot * (rho**2)
+
+    # Effective wheel spin inertia (hub + roller ring + reflected motor armature)
+    r_ring = rW - r_roller
+    ThetaWi = ThetaWi_hub + n_rollers * m_roller * (r_ring ** 2) + motor_armature
 
     # 1. Mass matrix M0 (5x5) at equilibrium q = 0
     M0 = np.zeros((5, 5))
@@ -43,8 +58,7 @@ def compute_lqr_gain(
     M0[3, 3] = m_ball_eff
     M0[4, 4] = m_ball_eff
 
-    # Coupling between body tilt (thetax, thetay) and ball roll (phix, phiy)
-    coupling = mAW * rK * l
+    coupling = mAW * rK * l_eff
     M0[0, 3] = M0[3, 0] = coupling
     M0[1, 4] = M0[4, 1] = coupling
 
@@ -53,33 +67,27 @@ def compute_lqr_gain(
     dR_du0 = np.zeros((5, 3))
 
     for i, beta in enumerate(betas):
+        # Strictly orthogonal to radial vector r_hat for all alpha
         A_MW = np.array([
-            np.cos(beta) * np.sin(alpha),
-            np.sin(beta) * np.sin(alpha),
-            -np.cos(alpha),
+            np.cos(alpha) * np.cos(beta),
+            np.cos(alpha) * np.sin(beta),
+            -np.sin(alpha),
         ])
-        # (A_rPKi x A_di) / rW from ballbot_3d_model_ new.m
-        v_i = (rK / rW) * np.array([
-            -np.cos(alpha) * np.cos(beta),
-            -np.cos(alpha) * np.sin(beta),
-            np.sin(alpha),
-        ])
+        v_i = -(rK / rW) * A_MW
 
-        # Jacobian of wheel angular speed A_OmegaWi w.r.t. dq = [dtheta(3), dphi(2)]
         J_Ti = np.zeros(5)
         J_Ti[0:3] = A_MW - v_i
         J_Ti[3:5] = v_i[0:2]
 
         M0 += ThetaWi * np.outer(J_Ti, J_Ti)
 
-        # fNP = J_Ti^T * T_i + J_CT^T * (-A_MW * T_i)
         dR_du0[0:3, i] = -v_i
         dR_du0[3:5, i] = v_i[0:2]
 
     # 3. Gravity stiffness dR/dq (5x5) at equilibrium
     dR_dq0 = np.zeros((5, 5))
-    dR_dq0[0, 0] = mAW * g * l
-    dR_dq0[1, 1] = mAW * g * l
+    dR_dq0[0, 0] = mAW * g * l_eff
+    dR_dq0[1, 1] = mAW * g * l_eff
 
     # 4. Continuous-time state-space matrices A0 (10x10), B0 (10x3)
     A0 = np.zeros((10, 10))
@@ -100,12 +108,3 @@ def compute_lqr_gain(
         raise RuntimeError(f"Unstable closed-loop eigenvalues: {eigvals}")
 
     return K, A0, B0
-
-
-if __name__ == "__main__":
-    K, A0, B0 = compute_lqr_gain()
-    np.set_printoptions(precision=3, suppress=True, linewidth=120)
-    print("LQR Gain Matrix K (3x10):")
-    print(K)
-    eigs = np.linalg.eigvals(A0 - B0 @ K)
-    print("\nMax real(eigenvalue):", np.max(np.real(eigs)))
