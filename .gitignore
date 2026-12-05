@@ -1,4 +1,9 @@
 .venv/
 __pycache__/
 *.pyc
-meshes/*.stl
+cad/*.step
+cad/*.STEP
+MJDATA.TXT
+mjmodel.xml
+mjmodel.mjb
+*.DS_Store
