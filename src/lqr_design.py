@@ -2,20 +2,22 @@
 import numpy as np
 from scipy.linalg import solve_continuous_are
 
+from mass_props import load_chassis_props
+_PROPS = load_chassis_props()
 
 def compute_lqr_gain(
     g: float = 9.81,
     rK: float = 0.12,
-    rW: float = 0.048,
-    l: float = 0.18,
-    m_chassis: float = 2.50,
-    m_wheel: float = 0.08,
-    n_rollers: int = 16,
-    m_roller: float = 0.002,
-    r_roller: float = 0.0085,
+    rW: float = _PROPS["R_WHEEL"],
+    l: float = _PROPS["L_COM"],
+    m_chassis: float = _PROPS["M_CHASSIS"],
+    m_wheel: float = _PROPS["M_WHEEL_HUB"],
+    n_rollers: int = _PROPS["N_ROLLERS"],
+    m_roller: float = _PROPS["M_ROLLER"],
+    r_roller: float = _PROPS["R_ROLLER"],
     mK: float = 0.60,
-    I_chassis_com: tuple[float, float, float] = (0.04, 0.04, 0.015),
-    ThetaWi_hub: float = 1.2e-4,
+    I_chassis_com: tuple[float, float, float] = _PROPS["I_CHASSIS"],
+    ThetaWi_hub: float = _PROPS["THETA_WHEEL_HUB"],
     motor_armature: float = 5e-4,
     alpha: float = np.deg2rad(45.0),
     Q_diag: tuple[float, ...] = (100, 100, 40, 20, 20, 50, 50, 20, 10, 10),

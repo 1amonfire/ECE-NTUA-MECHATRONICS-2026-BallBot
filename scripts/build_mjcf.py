@@ -1,31 +1,34 @@
 """Generate robots/mjcf/ballbot.xml with 3 dual-row (6-half) passive omniwheels."""
 import argparse
 import math
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 OUT_XML = ROOT / "robots" / "mjcf" / "ballbot.xml"
 
 # --- PHYSICAL & CAD PARAMETERS (ROB 311 dual-row omniwheel ballbot) ---
+from src.mass_props import load_chassis_props
+_props = load_chassis_props()
+M_CHASSIS = _props["M_CHASSIS"]             # Chassis + motors + electronics mass [kg]
+L_COM = _props["L_COM"]                     # Chassis CoM height above ball center [m]    
+I_CHASSIS = _props["I_CHASSIS"]             # Chassis inertia about CoM [kg*m^2]
+R_WHEEL = _props["R_WHEEL"]                 # Dual-row omniwheel outer radius [m] (~96 mm OD)
+M_WHEEL_HUB = _props["M_WHEEL_HUB"]         # Mass of one dual-row wheel hub [kg]
+M_ROLLER = _props["M_ROLLER"]               # Single roller mass [kg]
+R_ROLLER = _props["R_ROLLER"]               # Passive roller capsule radius [m]
+N_PER_ROW = _props["N_ROLLERS"] // 2        # Rollers per row (2 rows x 8 = 16 rollers per omniwheel, 48 total)
+THETA_WHEEL_HUB = _props["THETA_WHEEL_HUB"]
+
 R_BALL = 0.120           # Basketball radius [m]
 M_BALL = 0.600           # Basketball mass [kg]
-
-R_WHEEL = 0.048          # Dual-row omniwheel outer radius [m] (~96 mm OD)
 DZ_ROW = 0.0095          # Half axial spacing between the 2 roller rows [m] (19 mm row-to-row)
-M_WHEEL_HUB = 0.080      # Mass of one dual-row wheel hub [kg]
-
-N_PER_ROW = 8            # Rollers per row (2 rows x 8 = 16 rollers per omniwheel, 48 total)
-R_ROLLER = 0.0085        # Passive roller capsule radius [m]
-L_ROLLER = 0.0065        # Passive roller capsule half-length [m]
-M_ROLLER = 0.0020        # Single roller mass [kg]
-
+L_ROLLER = 0.0065        # Passive roller capsule half-length [m]   
 ALPHA_DEG = 45.0         # Motor-shaft zenith angle [deg]
 BETAS_DEG = (0.0, 120.0, 240.0)
 MESH_YAW_DEG = -60.0     # Rotates CAD wheels (60, 180, 300 deg) onto MuJoCo wheels (0, 120, 240 deg)
-
-M_CHASSIS = 2.50         # Chassis + motors + electronics mass [kg]
-L_COM = 0.180            # Chassis CoM height above ball center [m]
-I_CHASSIS = (0.040, 0.040, 0.015)  # Chassis inertia about CoM [kg*m^2]
 
 MOTOR_ARMATURE = 5e-4    # Reflected rotor inertia on motor hinges [kg*m^2]
 ROLLER_ARMATURE = 1e-5   # Solver conditioning for small roller inertias [kg*m^2]
@@ -115,7 +118,7 @@ def build_dual_row_wheel_xml(
         f'zaxis="{ax:.5f} {ay:.5f} {az:.5f}">\n'
         f'        <joint name="motor_{idx}" type="hinge" axis="0 0 1" '
         f'damping="0.001" armature="{MOTOR_ARMATURE:.1e}"/>\n'
-        f'        <inertial pos="0 0 0" mass="{M_WHEEL_HUB:.4f}" diaginertia="8e-5 8e-5 1.2e-4"/>\n'
+        f'        <inertial pos="0 0 0" mass="{M_WHEEL_HUB:.4f}" diaginertia="8e-5 8e-5 {THETA_WHEEL_HUB:.2e}"/>\n'
         f'{hub_visual_xml}\n'
         f'{rollers_block}\n'
         f'      </body>'

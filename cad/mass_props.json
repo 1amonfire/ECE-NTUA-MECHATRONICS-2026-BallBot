@@ -1,0 +1,28 @@
+{
+  "units": {
+    "mass": "kg",
+    "length": "m",
+    "inertia": "kg*m^2"
+  },
+  "up_axis": "Y",
+  "mass": 1.903877,
+  "com_m": [
+    0.001315,
+    0.184564,
+    1.9e-05
+  ],
+  "inertia_com_diag": [
+    0.009538,
+    0.010106,
+    0.009757
+  ],
+  "ball_center_m": null,
+  "omniwheel": {
+    "r_wheel": 0.048,
+    "m_wheel_hub": 0.087,
+    "n_rollers": 16,
+    "m_roller": 0.002,
+    "r_roller": 0.0085,
+    "theta_hub_spin": 0.00012
+  }
+}
